@@ -30,3 +30,5 @@
 0x829F7100 = {}
 0x829F71E8 = {}
 0x829F9DC8 = {}
+# Reached by a branch from the this-adjust thunk at 0x82177910 and also a vtable entry (0x820ADEE8, 0x820AE0F8, 0x820AE1F8).
+0x82177920 = {}
