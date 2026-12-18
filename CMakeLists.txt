@@ -1,0 +1,87 @@
+# gta4 - ReXGlue Recompiled Project
+#
+# SDK boilerplate lives in generated/rexglue.cmake.
+
+cmake_minimum_required(VERSION 3.25)
+project(gta4 LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 23)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+include(generated/rexglue.cmake)
+
+# Sources
+set(GTA4_SOURCES
+    src/main.cpp
+    src/any360_graphics.cpp
+    src/any360_system.cpp
+    src/input_lock.cpp
+)
+
+if(WIN32)
+    add_executable(gta4 WIN32 ${GTA4_SOURCES})
+else()
+    add_executable(gta4 ${GTA4_SOURCES})
+endif()
+
+rexglue_setup_target(gta4)
+
+# Any360 (github.com/GaetanVigner/Any360): its layers built from its checkout with this toolchain; the GPU goes
+# through them with --any360_gpu=true (src/any360_graphics.cpp), the system calls with --any360_sys_groups=...
+# (src/any360_system.cpp).
+set(GTA4_ANY360_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../Any360" CACHE PATH "Any360 checkout")
+add_subdirectory("${GTA4_ANY360_DIR}/layer/sys" any360 EXCLUDE_FROM_ALL)
+target_link_libraries(gta4 PRIVATE any360_host_rexglue)
+# The C runtime functions Any360 has natives for (tools/xdk_crt.py finds memcpy 82990830, memmove, the forward copy,
+# strtol and ctype in GTA IV), bound at build time. GTA IV has no fibers (no SwitchToFiber, no
+# KeSetCurrentStackPointers import), so no any360_bind_xapi_fibers.
+any360_bind_xdk_crt(gta4 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+
+# -DGTA4_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
+# corruption where it happens.
+option(GTA4_ASAN "AddressSanitizer over Any360 and the glue" OFF)
+if(GTA4_ASAN)
+  foreach(_asan_target gta4 any360_gfx any360_gfx_vulkan any360_host_rexglue any360_sys any360_sys_ppc any360_xenos_shader)
+    if(TARGET ${_asan_target})
+      target_compile_options(${_asan_target} PRIVATE -fsanitize=address)
+      # Mixed with uninstrumented objects (the title, the runtime): no STL container annotations.
+      target_compile_definitions(${_asan_target} PRIVATE _DISABLE_STL_ANNOTATION _DISABLE_STRING_ANNOTATION _DISABLE_VECTOR_ANNOTATION)
+    endif()
+  endforeach()
+  # ASan's runtime defines the global operator new / delete: Any360's allocation counter leaves its own out.
+  target_compile_definitions(any360_alloc_meter PRIVATE ANY360_ALLOC_METER_NO_OPERATORS)
+  target_link_options(gta4 PRIVATE -fsanitize=address)
+endif()
+
+# Line tables for Any360's code and a PDB for the executable (the recompiled title's line tables come from
+# REXGLUE_RECOMP_DEBUG_INFO): profiles (any360_gpu_profile) symbolized with llvm-symbolizer.
+foreach(_any360_target any360_gfx any360_gfx_vulkan any360_host_rexglue any360_sys any360_xenos_shader)
+  if(TARGET ${_any360_target})
+    # CodeView and the PDB are the Windows (COFF) link's; line tables everywhere.
+    target_compile_options(${_any360_target} PRIVATE -gline-tables-only $<$<PLATFORM_ID:Windows>:-gcodeview>)
+  endif()
+endforeach()
+if(WIN32)
+  target_link_options(gta4 PRIVATE "-Wl,/DEBUG")
+endif()
+
+# The runtime next to the executable (its RUNPATH is $ORIGIN); build.ps1 does it on Windows.
+if(NOT WIN32)
+  foreach(_rex_lib rex::runtime rex::gpu-xenos)
+    if(TARGET ${_rex_lib})
+      add_custom_command(TARGET gta4 POST_BUILD
+        COMMAND ${CMAKE_COMMAND} -E copy_if_different $<TARGET_FILE:${_rex_lib}> $<TARGET_FILE_DIR:gta4>
+        VERBATIM)
+    endif()
+  endforeach()
+endif()
+
+# Writes the decrypted, decompressed guest image of default.xex (the input of tools/find-missing-functions.py and of
+# Any360's analysis tools): cmake --build <dir> --target gta4_dump_image
+add_executable(gta4_dump_image EXCLUDE_FROM_ALL tools/dump_image/main.cpp)
+target_link_libraries(gta4_dump_image PRIVATE rex::runtime)
+if(WIN32)
+  add_custom_command(TARGET gta4_dump_image POST_BUILD
+      COMMAND ${CMAKE_COMMAND} -E copy_if_different "$<TARGET_FILE:rex::runtime>" "$<TARGET_FILE_DIR:gta4_dump_image>"
+      VERBATIM)
+endif()

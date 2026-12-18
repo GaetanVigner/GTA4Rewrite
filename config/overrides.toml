@@ -1,0 +1,32 @@
+# Manual analysis fixes for Grand Theft Auto IV (default.xex).
+
+[functions]
+# Branch targets the analyzer does not reach.
+0x82A05828 = {}
+0x82518A90 = {}
+0x826EA290 = {}
+0x82154100 = {}
+# Vtable entries the finder rates MEDIUM (a small leaf, a this-adjust thunk): reached only through the vtables.
+0x82171A08 = {}
+0x8217AAE8 = {}
+# Entries of function-pointer tables (vtables, the table at 0x82A20DA0) the analyzer read as switch jump tables,
+# so they were labels inside the function before them: called indirectly, they must be functions.
+0x821719F8 = {}
+0x82171A00 = {}
+0x821778B0 = {}
+0x821778B8 = {}
+0x821778D8 = {}
+0x821778E8 = {}
+0x821778F0 = {}
+0x82177908 = {}
+0x82177918 = {}
+0x8217AAE0 = {}
+0x829F6F60 = {}
+0x829F6F80 = {}
+0x829F6FA0 = {}
+0x829F6FC0 = {}
+0x829F7020 = {}
+0x829F70E0 = {}
+0x829F7100 = {}
+0x829F71E8 = {}
+0x829F9DC8 = {}
