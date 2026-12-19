@@ -1,6 +1,6 @@
 # Grand Theft Auto IV: roadmap
 
-Generated on 2026-12-18 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-19 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -34,18 +34,19 @@ No library range is named yet for this title (titles/gta4/modules.json in Any360
 
 ## 5. Game code as portable C++
 
-36,490 of 36,490 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+36,491 of 36,491 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
-| default.xex (the game) | 36,490 | 2,316,491 | 0 | 0 |
+| default.xex (the game) | 36,491 | 2,316,491 | 0 | 0 |
 
 Order of work: symbol recovery and library recognition first (they shrink this list), then leaf functions (no calls: each is checked alone), then their callers, module by module; every rewrite is bound over the recompiled function and proven equal in the guest sandbox before it replaces it (Any360's `pipeline/any360.py <title> select | decompile | bind | verify`).
 
 ## 6. This title
 
-- the boot: the first frames, the logo videos and the title screen
+- the picture: vertical column stripes and ghosted rectangles over the scene (reported to any360::gfx)
+- frame rate: about 22 FPS while driving (4,700 draws a frame)
 
 ## Known problems
 
-- on Any360 0.1.923: default.xex fully translated (36,964 functions) and built with the C runtime natives bound; the boot runs the title's first instructions on any360::sys and any360::gfx
+- on Any360 0.1.941: the story opens and Niko drives Roman's taxi in Liberty City; regenerated on the shared ReXGlue SDK (its in-place vpkuwus fix: the physics broadphase let the car fall through the dock), the cache partition mounts (cache: holds the copied .img archives)
