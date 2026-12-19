@@ -1,7 +1,7 @@
 {
  "title": "Grand Theft Auto IV",
- "date": "2026-12-18",
- "any360": "0.1.923 (efadba4d, modified)",
+ "date": "2026-12-19",
+ "any360": "0.1.945 (eaff5614)",
  "system_calls": {
   "total": 237,
   "any360": 237,
@@ -16,15 +16,15 @@
   "bound": true
  },
  "functions": {
-  "total": 36490,
+  "total": 36491,
   "native": 0,
   "verified": 0,
   "library": 0,
   "middleware": 0,
-  "recompiled": 36490
+  "recompiled": 36491
  },
  "game_functions": {
-  "total": 36490,
+  "total": 36491,
   "native": 0,
   "verified": 0
  },

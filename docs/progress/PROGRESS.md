@@ -1,6 +1,6 @@
 # Grand Theft Auto IV: rewrite progress
 
-Generated on 2026-12-18 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.923 (efadba4d, modified). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-19 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.945 (eaff5614). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -11,7 +11,7 @@ Generated on 2026-12-18 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 237 | 237 | 100% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 285 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 36,490 | 0% | 0 more verified against the original in the sandbox |
+| Game functions rewritten in C++ | 0 | 36,491 | 0% | 0 more verified against the original in the sandbox |
 | Library functions (SDK, middleware) replaced | 0 | 0 | 0% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 0 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 0 | 2,316,491 | 0% | PowerPC instructions of the original |
@@ -299,7 +299,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| default.xex (the game) | game | 36,490 | 2,316,491 | 0 | 0 | 36,490 | 0% |
+| default.xex (the game) | game | 36,491 | 2,316,491 | 0 | 0 | 36,491 | 0% |
 
 <details><summary>The 0 rewritten functions</summary>
 
