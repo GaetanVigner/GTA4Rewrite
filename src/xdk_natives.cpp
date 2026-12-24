@@ -18,6 +18,9 @@
 
 // The C runtime functions tools/xdk_crt.py does not find by signature here.
 ANY360_XDK_BIND(829915A0, CrtStrrchr)
+ANY360_XDK_BIND(8298FEF0, CrtStrncpy)
+ANY360_XDK_BIND_WITH(829914D0, CrtAsin, ::any360::xdk::CrtAsinBuild{0x82A96AB0})
+ANY360_XDK_BIND_WITH(8298FD78, CrtAtan2, ::any360::xdk::CrtAtan2Build{0x82A969E8})
 ANY360_XDK_BIND(82991E00, CrtStrncat)
 ANY360_XDK_BIND(82992D08, CrtToupper)
 ANY360_XDK_BIND(82993FD8, CrtTolower)
