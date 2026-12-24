@@ -23,6 +23,8 @@ ANY360_XDK_BIND(8298FEF0, CrtStrncpy)
 ANY360_XDK_BIND_WITH(829914D0, CrtAsin, ::any360::xdk::CrtAsinBuild{0x82A96AB0})
 ANY360_XDK_BIND_WITH(8298FD78, CrtAtan2, ::any360::xdk::CrtAtan2Build{0x82A969E8})
 ANY360_XDK_BIND(82991E00, CrtStrncat)
+ANY360_XDK_BIND(82992D08, CrtToupper)
+ANY360_XDK_BIND(82993FD8, CrtTolower)
 ANY360_XDK_BIND(82993598, CrtWcslen)
 ANY360_XDK_BIND(82995D18, CrtSetExp)
 ANY360_XDK_BIND(82995D40, CrtGetExp)
@@ -271,7 +273,6 @@ ANY360_D3D_CASE(f82995d58, "_add_exp", __imp__sub_82995D58, CrtAddExpCase);
 }  // namespace
 
 // Recognised but not bound, and why:
-// - 82992D08 toupper, 82993FD8 tolower: no run calls them and Any360 has no self-test case for them yet.
 // - the 50 render and sampler state getters matched (829C7DD8 to 829CA078): Any360 runs the title's own code for them in
 //   every mode (kTitleCode).
 // - 8299C248 mbtowc: Fable II leaves the same function to its own code; the reason is not known.
