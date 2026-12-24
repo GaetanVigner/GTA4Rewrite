@@ -9,6 +9,7 @@
 #include "any360/host/d3d_cases.h"
 #include "any360/host/d3d_draw.h"
 #include "any360/host/d3d_selftest.h"
+#include "any360/host/xdk_cases.h"
 #include "any360/host/xdk_natives.h"
 #include "d3d_layout.h"
 
@@ -266,6 +267,9 @@ ANY360_D3D_CASE(f829d9fd8, "D3D dirty constants (PM4)", __imp__sub_829D9FD8, Dir
 ANY360_D3D_CASE(f829d9fd8_records, "D3D dirty constants (records)", __imp__sub_829D9FD8, DirtyUpload<48, false, true>);
 ANY360_D3D_CASE(f829d9c38, "D3D dirty words (PM4)", __imp__sub_829D9C38, DirtyUpload<48, true>);
 ANY360_D3D_CASE(f829d9c38_records, "D3D dirty words (records)", __imp__sub_829D9C38, DirtyUpload<48, true, true>);
+// Two C runtime helpers the game's runs never called.
+ANY360_D3D_CASE(f82995d90, "_sptype", __imp__sub_82995D90, CrtDoubleToR3<&any360::xdk::CrtSptype>);
+ANY360_D3D_CASE(f82995d58, "_add_exp", __imp__sub_82995D58, CrtAddExpCase);
 }  // namespace
 
 // Recognised but not bound, and why:
