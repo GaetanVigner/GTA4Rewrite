@@ -55,22 +55,34 @@ ANY360_XDK_BIND(829D1BE0, D3dState<::any360::host::rexglue::xdk::d3d_state::Text
 ANY360_XDK_BIND(829D8D00, D3dState<::any360::host::rexglue::xdk::d3d_state::ResourceType>)
 ANY360_XDK_BIND(829D94D0, D3dState<::any360::host::rexglue::xdk::d3d_state::VertexBufferUnlock>)
 ANY360_XDK_BIND(829DE2F0, D3dState<::any360::host::rexglue::xdk::d3d_state::FlushCpuRange>)
-// The four ANY360_D3D_BIND functions of this file are d3d_draw.h handlers, which any360_xdk_verify does not compare.
-// fn-handler's test did, with this title's own code (2026-12-24: 256 random calls each, 0 different).
+// The ANY360_D3D_BIND functions of this file are d3d_draw.h handlers, which any360_xdk_verify does not compare; Any360's
+// tests do, on this title's own code.
 ANY360_D3D_BIND(829D92C0, ResourceAddRefOrOriginal)
 ANY360_D3D_BIND(829D9338, ResourceReleaseOrOriginal)
 // The function D3DResource_Release calls on a resource whose count reached 0.
 extern "C" void sub_829D8D90(PPCContext& __restrict ctx, uint8_t* base);
 [[maybe_unused]] static const bool kDestroyResourceSet =
     (::any360::host::rexglue::d3d_draw::g_runtime.destroy_resource = &sub_829D8D90, true);
+// D3DResource_LockCpu and D3DVertexBuffer_Lock (needs Any360 0.1.1476 or later), and what the lock goes through: the
+// title's global that leads to the device, its wait on a fence and its room in the command buffer.
+extern "C" void sub_829D7D90(PPCContext& __restrict ctx, uint8_t* base);
+extern "C" void sub_829D8568(PPCContext& __restrict ctx, uint8_t* base);
+[[maybe_unused]] static const bool kResourceLockSet =
+    (::any360::host::rexglue::d3d_draw::g_runtime.device_slot = 0x82000768u,
+     ::any360::host::rexglue::d3d_draw::g_runtime.block_on_fence = &sub_829D7D90,
+     ::any360::host::rexglue::d3d_draw::g_runtime.make_room = &sub_829D8568, true);
+ANY360_D3D_BIND(829D8F78, ResourceLockOrOriginal)
+ANY360_D3D_BIND(829D9480, VertexBufferLockOrOriginal)
 
 // D3D: what the draws flush into the command buffer.
 ANY360_XDK_BIND_WITH(829D9FD8, D3dDirtyConstants, gta4_d3d::kLayout.command_cursor)
 ANY360_XDK_BIND_WITH(829D9C38, D3dDirtyWords, gta4_d3d::kLayout.command_cursor)
 ANY360_D3D_BIND(829D9E78, FlushFetchConstantsOrOriginal)
 ANY360_D3D_BIND(829D9CF8, FlushWaitGroupOrOriginal)
-// The D3D self-test's cases for the four ANY360_D3D_BIND functions: each against its own code on generated inputs, on
-// a copy of the device (3,000 calls a case). The two uploads in both forms Any360 writes them, PM4 and records.
+ANY360_D3D_BIND(829DA8D0, LinkShadersWith<4, 8, 20, 9>)
+// The D3D self-test's cases for the ANY360_D3D_BIND functions but the two locks, which it has no case for: each
+// against its own code on generated inputs, on a copy of the device (3,000 calls a case). The two uploads in both
+// forms Any360 writes them, PM4 and records.
 ANY360_D3D_CASE(resource_addref, "Resource AddRef", __imp__sub_829D92C0, state::ResourceRefCountCase<false>);
 ANY360_D3D_CASE(resource_release, "Resource Release", __imp__sub_829D9338, state::ResourceRefCountCase<true>);
 ANY360_D3D_CASE(fetch_upload, "Fetch constants upload (PM4)", __imp__sub_829D9E78, state::GroupHelper<false, false>);
@@ -79,6 +91,7 @@ ANY360_D3D_CASE(fetch_upload_records, "Fetch constants upload (records)", __imp_
 ANY360_D3D_CASE(wait_group, "Wait group upload (PM4)", __imp__sub_829D9CF8, state::GroupHelper<false, true>);
 ANY360_D3D_CASE(wait_group_records, "Wait group upload (records)", __imp__sub_829D9CF8,
                 state::GroupHelper<true, true>);
+ANY360_D3D_CASE(link_shaders, "D3D_LinkShaders", __imp__sub_829DA8D0, state::ShaderLinkWith<4, 8, 20, 9>);
 
 // D3D: textures, streams, shaders and constants bound.
 ANY360_XDK_BIND(829CA240, D3dState<::any360::host::rexglue::xdk::d3d_state::SetStreamSource>)
@@ -288,10 +301,8 @@ ANY360_D3D_CASE(f829915a0, "strrchr", __imp__sub_829915A0, CrtStrrchrCase);
 // - 8216DBB0 XAudio mix ramp: another form than kA and kB (tools/xaudio_bindings.py).
 // - 829D98A0 FlushStateGroup, 829C7AD8 WindowScissorPackets: no test of them on this title's code yet.
 // - 829C8DF0 to 829C8F00 SetRenderState_Wrap8-15: dirty bit 0x1000 here, 0x2000 in the native.
-// - 829DA8D0 LinkShaders: its arguments are in r4-r7, the native reads r3-r6 (fn-handler is writing one for this form).
 // - 829D0D18, 829D0E00 SetVertexShaderConstantF, SetPixelShaderConstantF: other stack words written than the native's.
 // - SetRenderTarget, 829CAE68 SetDepthStencilSurface: the host's verify ranges are Crackdown's device offsets.
-// - 829D8F78 D3DResource_Lock, 829D9480 D3DVertexBuffer_Lock: read the pending range field, not mapped yet.
 // - 829CCB10, 829CCEF8, 829CC660 the draws and BeginVertices, 829D4360 Clear, 829D3400 CreateTexture, 829CD958
 //   EndTiling, 829D7CB8 KickOff, 829D7D90 BlockOnFence, 829D8780 RingAlloc, 829D83E0 SegmentClose: need the whole
 //   draw runtime table (g_runtime) with helpers this build compiles differently.
