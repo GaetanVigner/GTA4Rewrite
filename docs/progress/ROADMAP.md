@@ -6,10 +6,10 @@ Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done whe
 
 225 of 237 imports run on `any360::sys`; 12 do not yet.
 
-| Group | Calls to switch | Ready in Any360 | In Any360, not bound | Missing in Any360 |
-|---|---|---|---|---|
-| xam | 1 | 0 | 0 | 1 |
-| video | 11 | 0 | 11 | 0 |
+| Group | Calls to switch | Opt-in | Ready in Any360 | In Any360, not bound | Missing in Any360 |
+|---|---|---|---|---|---|
+| xam | 1 | 0 | 0 | 0 | 1 |
+| video | 11 | 0 | 0 | 11 | 0 |
 
 <details><summary>xam: 1 calls</summary>
 
@@ -59,6 +59,7 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | XAPI (Win32 layer over the kernel and XAM) | 295 | 16,778 | 3 | 0 | 292 |
 | zlib 1.2.3 | 23 | 4,366 | 0 | 0 | 23 |
 | XDK D3DX and XGraphics (shader compiler) | 21 | 2,351 | 0 | 0 | 21 |
+| library functions among the game code | 2 | 37 | 0 | 0 | 2 |
 
 Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
 
@@ -68,11 +69,11 @@ Third-party middleware the game links (physics, AI, scripting, video and the lik
 
 ## 5. Game code as portable C++
 
-34,373 of 34,373 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+34,371 of 34,371 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
-| default.xex (the game) | 34,373 | 2,169,575 | 0 | 0 |
+| default.xex (the game) | 34,371 | 2,169,538 | 0 | 0 |
 
 Order of work: symbol recovery and library recognition first (they shrink this list), then leaf functions (no calls: each is checked alone), then their callers, module by module; every rewrite is bound over the recompiled function and proven equal in the guest sandbox before it replaces it (Any360's `pipeline/any360.py <title> select | decompile | bind | verify`).
 
