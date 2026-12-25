@@ -17,8 +17,6 @@ REXCVAR_DEFINE_BOOL(any360_gpu, true, "GPU",
 REXCVAR_DEFINE_STRING(any360_gpu_device, "", "GPU", "Any360: a substring of the Vulkan device name to prefer");
 REXCVAR_DEFINE_INT32(any360_gpu_vblank_hz, 0, "GPU",
                      "Any360: vertical blank interrupts a second (0: 60 with vsync, 1000 without)");
-REXCVAR_DEFINE_INT32(any360_gpu_scale, 1, "GPU", "Any360: render targets at this many host pixels a guest pixel (1-4)");
-REXCVAR_DEFINE_INT32(any360_gpu_msaa, 1, "GPU", "Any360: host MSAA, samples a pixel (1, 2, 4, 8)");
 REXCVAR_DEFINE_BOOL(any360_gpu_occlusion_counts, true, "GPU",
                     "Any360: occlusion queries counted on the GPU (false: a fixed count, every object visible)");
 REXCVAR_DEFINE_STRING(any360_gpu_pipeline_cache, "any360_pipelines.bin", "GPU",
@@ -80,8 +78,6 @@ void StartAny360GraphicsIfAsked() {
   any360::host::rexglue::GraphicsOptions options;
   options.gpu = REXCVAR_GET(any360_gpu_device);
   options.vblank_hz = double(REXCVAR_GET(any360_gpu_vblank_hz));
-  options.resolution_scale = uint32_t(std::clamp(REXCVAR_GET(any360_gpu_scale), 1, 4));
-  options.msaa_samples = uint32_t(std::clamp(REXCVAR_GET(any360_gpu_msaa), 1, 8));
   options.occlusion_counts = REXCVAR_GET(any360_gpu_occlusion_counts);
   options.pipeline_cache_path = REXCVAR_GET(any360_gpu_pipeline_cache);
   options.async_pipelines = REXCVAR_GET(any360_gpu_async_pipelines);
