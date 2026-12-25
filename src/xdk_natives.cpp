@@ -23,9 +23,14 @@ extern "C" void sub_829C7AD8(PPCContext& __restrict ctx, uint8_t* base);
 // The C runtime functions tools/xdk_crt.py does not find by signature here.
 ANY360_XDK_BIND(829915A0, CrtStrrchr)
 ANY360_XDK_BIND(8298FEF0, CrtStrncpy)
+inline constexpr ::any360::xdk::CrtTrigBuild kTrig{0x82A968F0, 0x820AE500, 0x82A96FE8};
+ANY360_XDK_BIND_WITH(8298F098, CrtSin, kTrig)
+ANY360_XDK_BIND_WITH(8298F168, CrtCos, kTrig)
 ANY360_XDK_BIND_WITH(829914D0, CrtAsin, ::any360::xdk::CrtAsinBuild{0x82A96AB0})
 ANY360_XDK_BIND_WITH(8298FD78, CrtAtan2, ::any360::xdk::CrtAtan2Build{0x82A969E8})
 ANY360_XDK_BIND(82991E00, CrtStrncat)
+ANY360_XDK_BIND(82992D08, CrtToupper)
+ANY360_XDK_BIND(82993FD8, CrtTolower)
 ANY360_XDK_BIND(82993598, CrtWcslen)
 ANY360_XDK_BIND(82995D18, CrtSetExp)
 ANY360_XDK_BIND(82995D40, CrtGetExp)
@@ -61,6 +66,7 @@ extern "C" void sub_829D8D90(PPCContext& __restrict ctx, uint8_t* base);
 
 // D3D: what the draws flush into the command buffer.
 ANY360_XDK_BIND_WITH(829D9FD8, D3dDirtyConstants, gta4_d3d::kLayout.command_cursor)
+ANY360_XDK_BIND_WITH(829D9C38, D3dDirtyWords, gta4_d3d::kLayout.command_cursor)
 ANY360_D3D_BIND(829D9E78, FlushFetchConstantsOrOriginal)
 ANY360_D3D_BIND(829D9CF8, FlushWaitGroupOrOriginal)
 // The D3D self-test's cases for the four ANY360_D3D_BIND functions: each against its own code on generated inputs, on
@@ -83,14 +89,7 @@ ANY360_XDK_BIND(829D0FA8, D3dState<::any360::host::rexglue::xdk::d3d_state::IntC
 ANY360_XDK_BIND(829D1000, D3dState<::any360::host::rexglue::xdk::d3d_state::IntConstants<true>>)
 ANY360_XDK_BIND(829D1058, D3dState<::any360::host::rexglue::xdk::d3d_state::SetShader<false>>)
 ANY360_XDK_BIND(829D1310, D3dState<::any360::host::rexglue::xdk::d3d_state::SetShader<true>>)
-// SetIndices also starts the D3D self-test (--any360_d3d_selftest=true): the functions that start it in Any360
-// (SetShaderConstants, EndVertices) are not bound here. One test of a number when it is off.
-extern "C" void __imp__sub_829D14E0(PPCContext& __restrict ctx, uint8_t* base);
-extern "C" void sub_829D14E0(PPCContext& __restrict ctx, uint8_t* base) {
-  ::any360::host::rexglue::d3d::SawDevice(ctx, base, ctx.r3.u32);
-  ::any360::host::rexglue::xdk::D3dState<::any360::host::rexglue::xdk::d3d_state::SetIndices>(ctx, base,
-                                                                                              &__imp__sub_829D14E0);
-}
+ANY360_XDK_BIND(829D14E0, D3dState<::any360::host::rexglue::xdk::d3d_state::SetIndices>)
 ANY360_XDK_BIND(829D3728, D3dState<::any360::host::rexglue::xdk::d3d_state::SetTexture>)
 
 // D3D: the viewport and the scissor.
@@ -262,22 +261,28 @@ ANY360_D3D_CASE(f829c83b0, "D3DDevice_GetRenderState_BlendFactor", __imp__sub_82
 ANY360_D3D_CASE(f829d14e0, "D3DDevice_SetIndices", __imp__sub_829D14E0, State<xs::SetIndices, cs::RenderStateFields>);
 ANY360_D3D_CASE(f829d9fd8, "D3D dirty constants (PM4)", __imp__sub_829D9FD8, DirtyUpload<48, false>);
 ANY360_D3D_CASE(f829d9fd8_records, "D3D dirty constants (records)", __imp__sub_829D9FD8, DirtyUpload<48, false, true>);
+ANY360_D3D_CASE(f829d9c38, "D3D dirty words (PM4)", __imp__sub_829D9C38, DirtyUpload<48, true>);
+ANY360_D3D_CASE(f829d9c38_records, "D3D dirty words (records)", __imp__sub_829D9C38, DirtyUpload<48, true, true>);
 ANY360_D3D_CASE(f829d1310, "D3DDevice_SetVertexShader", __imp__sub_829D1310, State<xs::SetShader<true>, cs::Shader<true>>);
 ANY360_D3D_CASE(f829ca0f0, "D3D_ApplyScissor", __imp__sub_829CA0F0, State<xs::ApplyScissor, cs::Viewports<0>>);
 ANY360_D3D_CASE(f829ca750, "D3D_SetViewportFloats", __imp__sub_829CA750, State<xs::ViewportFloats, cs::Viewports<1>>);
 ANY360_D3D_CASE(f829ca9c8, "D3DDevice_SetViewport", __imp__sub_829CA9C8, State<xs::Viewport, cs::Viewports<2>>);
 ANY360_D3D_CASE(f829caa68, "D3D_SurfaceViewport", __imp__sub_829CAA68, State<xs::ViewportOfSurface, cs::Viewports<3>>);
-// Two C runtime helpers the game's runs never called.
+// C runtime functions the game's runs never call, or hardly.
 ANY360_D3D_CASE(f82995d90, "_sptype", __imp__sub_82995D90, CrtDoubleToR3<&any360::xdk::CrtSptype>);
 ANY360_D3D_CASE(f82995d58, "_add_exp", __imp__sub_82995D58, CrtAddExpCase);
+ANY360_D3D_CASE(f82992d08, "toupper", __imp__sub_82992D08, CrtToupperCase);
+ANY360_D3D_CASE(f82993fd8, "tolower", __imp__sub_82993FD8, CrtTolowerCase);
+ANY360_D3D_CASE(f82993598, "wcslen", __imp__sub_82993598, CrtWcslenCase);
+ANY360_D3D_CASE(f829915a0, "strrchr", __imp__sub_829915A0, CrtStrrchrCase);
 }  // namespace
 
 // Recognised but not bound, and why:
-// - 82992D08 toupper, 82993FD8 tolower, 8216EC60 XAudio I3DL2 reverb, 829D9C38 dirty words, 829A4490 / 829A43F0 /
-//   829A4440 / 829A4418 the XMem decompression: not proven on this title yet.
+// - 8216EC60 XAudio I3DL2 reverb, 829A4490 / 829A43F0 / 829A4440 / 829A4418 the XMem decompression: not proven on this
+//   title yet.
+// - 8299C248 mbtowc: runs the title's own code while any360_xdk_unchecked is off by default.
 // - the 50 render and sampler state getters matched (829C7DD8 to 829CA078): Any360 runs the title's own code for them in
 //   every mode (kTitleCode).
-// - 8299C248 mbtowc: Fable II leaves the same function to its own code; the reason is not known.
 // - 82997160 and 829A1578 (strtol's shape), 82155490 / 82992650 / 82992660 (atoi's or _atoi64's): small entries whose
 //   instructions do not tell which function they are.
 // - 8216DBB0 XAudio mix ramp: another form than kA and kB (tools/xaudio_bindings.py).
