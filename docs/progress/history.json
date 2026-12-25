@@ -58,5 +58,36 @@
    "native": 0,
    "verified": 0
   }
+ },
+ {
+  "date": "2026-12-25",
+  "any360": "0.1.1324 (47111a0d)",
+  "system_calls": {
+   "total": 237,
+   "any360": 225,
+   "ready": 0,
+   "unbound": 11,
+   "runtime": 0,
+   "stub": 1,
+   "missing": 0
+  },
+  "gpu_units": {
+   "total": 286,
+   "native": 285,
+   "bound": true
+  },
+  "functions": {
+   "total": 36491,
+   "native": 110,
+   "verified": 0,
+   "library": 1878,
+   "middleware": 130,
+   "recompiled": 34373
+  },
+  "game_functions": {
+   "total": 34373,
+   "native": 0,
+   "verified": 0
+  }
  }
 ]

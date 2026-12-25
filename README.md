@@ -41,12 +41,12 @@ Not measured yet.
 
 | | Where it stands |
 |---|---|
-| **System calls** | 237 of 237 on `any360::sys` |
-| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 285 Xbox 360 GPU features |
+| **System calls** | 225 of 237 on `any360::sys`, 11 more in Any360 but not bound yet (ReXGlue answers them), 1 stubs |
+| **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 0 of 36,491 functions rewritten in C++ (0%) |
+| **Game code** | 0 of 34,373 functions rewritten in C++ (0%) |
 
-Updated 2026-12-19, built and tested with Any360 0.1.945 (eaff5614). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
+Updated 2026-12-25, built and tested with Any360 0.1.1324 (47111a0d). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
 <!-- title_readme:stages begin a6a80664 -->
@@ -65,15 +65,15 @@ Every system call, module and function, and what is missing in order: [docs/prog
 <!-- title_readme:stages end -->
 ## What still runs on ReXGlue
 
-Offline audit against Any360 0.1.1452 (2026-12-25): of the game's 237 imports, 226 are bound to Any360 and 11 are still answered by ReXGlue's runtime. The table above counts the calls Any360 has, bound or not.
+Offline audit against Any360 0.1.1452 (2026-12-25): of the game's 237 imports, 226 are bound to Any360 (one of them a stub) and 11 are still answered by ReXGlue's runtime.
 
 - **Present in `any360::sys`, but bound by neither of Any360's binding includes** (`system_exports.inc`, the graphics binding): VdEnableDisableClockGating, VdGetCurrentDisplayGamma, VdGetCurrentDisplayInformation, VdIsHSIOTrainingSucceeded, VdPersistDisplay, VdQueryVideoFlags, VdQueryVideoMode, VdRetrainEDRAM, VdRetrainEDRAMWorker, VdSetDisplayMode, XGetVideoMode. Any360's F95 (an opt-in binding include, with a test) is to cover them for every title.
-- **Missing from Any360:** none. NetDll_XNetGetConnectStatus is a stub there.
+- **Missing from Any360:** none. The stub is NetDll_XNetGetConnectStatus.
 - **The runtime's base:** the recompiled code's PPCContext and memory, start-up, settings and logging, the loader, threads and window (Any360's own host is not started), and ReXGlue's GPU as the fallback of `--any360_gpu=false`.
 - **Controller input:** none of it; it goes through `any360::sys`, and the port has no input code of its own.
 - **Button prompts:** not on Any360's glyph pages yet. The game draws its own Xbox button art.
 
-<!-- title_readme:built-on begin 5955ad7d -->
+<!-- title_readme:built-on begin ac0d1e56 -->
 ## Built on
 
 - **[Any360](https://github.com/GaetanVigner/Any360)**, the runtime: a system layer, a Vulkan renderer and a library of native functions written once for every Xbox 360 game, with the tools that measure how much of a game runs on them. A game is a test bench for it, not its target: what one game needed is there for the next.
@@ -95,6 +95,7 @@ The other Xbox 360 games recompiled on Any360, each with the same report:
 - [Forza Motorsport 2](https://github.com/GaetanVigner/Forza2Rewrite)
 - [Fable II](https://github.com/GaetanVigner/Fable2Rewrite)
 - [Grand Theft Auto IV](https://github.com/GaetanVigner/GTA4Rewrite) (this repository)
+- [Burnout Paradise](https://github.com/GaetanVigner/BurnoutParadiseRewrite)
 
 How Any360 is designed and how far it is: [the project page](https://github.com/GaetanVigner/Any360), [its progress](https://github.com/GaetanVigner/Any360/blob/main/docs/progress.svg), [the rule native functions follow](https://github.com/GaetanVigner/Any360/blob/main/docs/NATIVE_FUNCTIONS.md).
 
