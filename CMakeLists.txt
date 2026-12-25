@@ -15,7 +15,7 @@ set(GTA4_SOURCES
     src/main.cpp
     src/any360_graphics.cpp
     src/any360_system.cpp
-    src/input_lock.cpp
+    src/xdk_natives.cpp
 )
 
 if(WIN32)
@@ -36,6 +36,8 @@ target_link_libraries(gta4 PRIVATE any360_host_rexglue)
 # strtol and ctype in GTA IV), bound at build time. GTA IV has no fibers (no SwitchToFiber, no
 # KeSetCurrentStackPointers import), so no any360_bind_xapi_fibers.
 any360_bind_xdk_crt(gta4 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
+# The D3D device layout of GTA IV's runtime (d3d_layout.h, for src/xdk_natives.cpp), made by the build.
+any360_d3d_layout(gta4 gta4 "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
 
 # -DGTA4_ASAN=ON: AddressSanitizer over Any360's layers and this glue (not the recompiled title), to catch heap
 # corruption where it happens.
