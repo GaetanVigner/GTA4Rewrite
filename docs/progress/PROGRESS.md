@@ -11,26 +11,26 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | System calls on `any360::sys` | 225 | 237 | 95% | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
-| Game functions rewritten in C++ | 0 | 34,373 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 110 | 1,988 | 5.5% | replaced as units, not decompiled |
+| Game functions rewritten in C++ | 0 | 34,371 | 0% | 0 more verified against the original in the sandbox |
+| Library functions (SDK, middleware) replaced | 110 | 1,990 | 5.5% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 130 | - | kept recompiled or relinked from the vendor's library, not rewritten |
 | Instructions of rewritten functions | 3,386 | 2,316,491 | 0.1% | PowerPC instructions of the original |
 
 ## System calls
 
-The 237 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **ready**: native in Any360, not switched on in this title yet. **unbound**: native in Any360, bound by nothing yet: ReXGlue's runtime answers it. **runtime**: ReXGlue's runtime, not in Any360. **stub**: a stub in every runtime. **missing**: provided by nothing.
+The 237 kernel and XAM functions the title imports, by the group a title switches to `any360::sys` at once. **any360**: on any360::sys in this title. **opt-in**: bound to any360::sys behind a flag that is off by default: ReXGlue's runtime answers it. **ready**: native in Any360, its binding not in this title yet. **unbound**: native in Any360, bound by nothing yet: ReXGlue's runtime answers it. **runtime**: ReXGlue's runtime, not in Any360. **stub**: a stub in every runtime. **missing**: provided by nothing.
 
-| Group | any360 | ready | unbound | runtime | stub | missing | Total |
-|---|---|---|---|---|---|---|---|
-| stateless | 34 | 0 | 0 | 0 | 0 | 0 | 34 |
-| files | 25 | 0 | 0 | 0 | 0 | 0 | 25 |
-| objects | 24 | 0 | 0 | 0 | 0 | 0 | 24 |
-| threads | 30 | 0 | 0 | 0 | 0 | 0 | 30 |
-| memory | 16 | 0 | 0 | 0 | 0 | 0 | 16 |
-| xam | 72 | 0 | 0 | 0 | 1 | 0 | 73 |
-| input | 6 | 0 | 0 | 0 | 0 | 0 | 6 |
-| audio | 8 | 0 | 0 | 0 | 0 | 0 | 8 |
-| video | 10 | 0 | 11 | 0 | 0 | 0 | 21 |
+| Group | any360 | opt-in | ready | unbound | runtime | stub | missing | Total |
+|---|---|---|---|---|---|---|---|---|
+| stateless | 34 | 0 | 0 | 0 | 0 | 0 | 0 | 34 |
+| files | 25 | 0 | 0 | 0 | 0 | 0 | 0 | 25 |
+| objects | 24 | 0 | 0 | 0 | 0 | 0 | 0 | 24 |
+| threads | 30 | 0 | 0 | 0 | 0 | 0 | 0 | 30 |
+| memory | 16 | 0 | 0 | 0 | 0 | 0 | 0 | 16 |
+| xam | 72 | 0 | 0 | 0 | 0 | 1 | 0 | 73 |
+| input | 6 | 0 | 0 | 0 | 0 | 0 | 0 | 6 |
+| audio | 8 | 0 | 0 | 0 | 0 | 0 | 0 | 8 |
+| video | 10 | 0 | 0 | 11 | 0 | 0 | 0 | 21 |
 
 <details><summary>Every call</summary>
 
@@ -299,7 +299,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 
 | Module | Kind | Functions | Instructions | Native | Verified | Still recompiled | Native share |
 |---|---|---|---|---|---|---|---|
-| default.xex (the game) | game | 34,373 | 2,169,575 | 0 | 0 | 34,373 | 0% |
+| default.xex (the game) | game | 34,371 | 2,169,538 | 0 | 0 | 34,371 | 0% |
 | XDK audio (XAudio, XMA) | library | 459 | 36,974 | 2 | 0 | 457 | 0.4% |
 | XDK D3D runtime | library | 531 | 28,656 | 93 | 0 | 438 | 18% |
 | C runtime (CRT) | library | 299 | 20,645 | 12 | 0 | 287 | 4.0% |
@@ -308,6 +308,7 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | Bink video | middleware | 130 | 16,592 | 0 | 0 | 130 | 0% |
 | zlib 1.2.3 | library | 23 | 4,366 | 0 | 0 | 23 | 0% |
 | XDK D3DX and XGraphics (shader compiler) | library | 21 | 2,351 | 0 | 0 | 21 | 0% |
+| library functions among the game code | library | 2 | 37 | 0 | 0 | 2 | 0% |
 
 <details><summary>The 110 rewritten functions</summary>
 

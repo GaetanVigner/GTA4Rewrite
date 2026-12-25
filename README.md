@@ -2,10 +2,10 @@
 <img src="docs/icon.png" alt="Grand Theft Auto IV icon" width="128" height="128" align="right"/>
 
 <!-- title_readme:icon end -->
-<!-- title_readme:header begin 9890fb0a -->
+<!-- title_readme:header begin fb3b920f -->
 # Grand Theft Auto IV (Xbox 360) — native PC recompilation (static recomp) on Any360
 
-**Grand Theft Auto IV on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts from a recompilation of the game's executable with ReXGlue v0.10.0, built directly on Any360 from its first day: the toolkit's first open city streamed whole from RAGE archives (36,964 functions).
+**Grand Theft Auto IV on PC, as native code.** This is an Xbox 360 recompilation: the game's PowerPC executable is statically recompiled (a recomp, not an emulator) into a native PC port, then moved step by step onto [Any360](https://github.com/GaetanVigner/Any360), native Xbox 360 system calls and a Vulkan renderer, for Windows desktops, Linux and the Steam Deck. Unlike an Xbox 360 decompilation, the original game code runs from the first day. It starts from a recompilation of the game's executable with ReXGlue v0.10.0, built directly on Any360 from its first day: the toolkit's first open city streamed whole from RAGE archives.
 
 <!-- title_readme:header end -->
 **Status: Alpha.** The story opens and Niko drives Roman's taxi through Liberty City on Windows (Any360 0.1.961: 22-minute run, no crash, the picture correct at the night docks), but slow: about 22 FPS while driving. Known issues: thin power wires draw dashed, one light flicker at the start of a run, and two launches quit silently a second after the window opened (not reproduced since). Latest check, Any360 0.1.1324 (docks, 15 minutes minimized on the RTX, every bound function the verify covers compared with the game's own code): 537 million calls, 0 different, no crash. That build also held eight binds kept off this branch until they are proven. Measured with it on the docks route (5 launches a setting): RTX 24.6 FPS with a 1% low of 15.7, and 19.3 with 13.9 at render scale x2 with MSAA 4x; Radeon 12.6 with 10.3, and 4.0 with 3.9. At x2, thin stray lines show around the minimap.
@@ -44,12 +44,12 @@ Not measured yet.
 | **System calls** | 225 of 237 on `any360::sys`, 11 more in Any360 but not bound yet (ReXGlue answers them), 1 stubs |
 | **Graphics** | `any360::gfx`, a Vulkan renderer handling 285 of 286 Xbox 360 GPU features |
 | **Host** | ReXGlue's loader, threads and window; Any360's own host is not started |
-| **Game code** | 0 of 34,373 functions rewritten in C++ (0%) |
+| **Game code** | 0 of 34,371 functions rewritten in C++ (0%) |
 
 Updated 2026-12-25, built and tested with Any360 0.1.1324 (47111a0d). Every system call, module and rewritten function: [PROGRESS.md](docs/progress/PROGRESS.md). What is missing, step by step: [ROADMAP.md](docs/progress/ROADMAP.md). Function by function: [functions.csv](docs/progress/functions.csv).
 <!-- progress:end -->
 
-<!-- title_readme:stages begin a6a80664 -->
+<!-- title_readme:stages begin fc933d41 -->
 The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](https://github.com/rexglue/rexglue-sdk)) and compiled for the PC, so the game's own code runs directly on the processor. Under it, something has to stand in for the console: its system calls, its GPU, the libraries the game was linked with. In a recompilation port that is an emulation layer. Here it is replaced piece by piece by native code, and the game's own functions are then rewritten in C++, each proven against the original, until the result is an ordinary portable program.
 
 | Step | What runs under the game | State here |
@@ -57,7 +57,7 @@ The game's PowerPC executable is translated ahead of time into C++ ([ReXGlue](ht
 | Recompiled | ReXGlue's runtime: emulated kernel, emulated GPU | `default.xex` fully translated (the branch targets the analyzer misses are declared in [config/overrides.toml](config/overrides.toml), the functions reached only through pointers in [config/discovered-functions.toml](config/discovered-functions.toml), written by [tools/find-missing-functions.py](tools/find-missing-functions.py)) |
 | System calls | `any360::sys`, native implementations of the Xbox 360 system calls | all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel) |
 | Graphics | `any360::gfx`, a Vulkan renderer fed by the game's own draw commands | by default (`--any360_gpu=false` for ReXGlue's GPU) |
-| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | the C runtime functions Any360 has natives for (memcpy, memmove, the forward copy, strtol and the character classes) bound at build time by `any360_bind_xdk_crt`; GTA IV has no fibers |
+| Library functions | `any360::xdk`, host versions of the XDK functions linked into the game | the C runtime functions `any360_bind_xdk_crt` binds at build time (memcpy, memmove, the forward copy, strtol and the character classes), then in [src/xdk_natives.cpp](src/xdk_natives.cpp) more of the C runtime (string and math functions), three XAPI functions and most of the natives by number: the D3D runtime's state setters, resource and flush functions; GTA IV has no fibers |
 | Game code | C++ rewritten function by function, checked against the recompiled original | not started (the count is in the table above) |
 
 Every system call, module and function, and what is missing in order: [docs/progress/PROGRESS.md](docs/progress/PROGRESS.md), [docs/progress/ROADMAP.md](docs/progress/ROADMAP.md).
