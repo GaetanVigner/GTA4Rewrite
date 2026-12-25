@@ -1,19 +1,37 @@
 # Grand Theft Auto IV: roadmap
 
-Generated on 2026-12-19 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
-All 237 imports run on `any360::sys` (all eight groups, by default (`--any360_sys_groups=none` for ReXGlue's kernel)).
+225 of 237 imports run on `any360::sys`; 12 do not yet.
+
+| Group | Calls to switch | Ready in Any360 | In Any360, not bound | Missing in Any360 |
+|---|---|---|---|---|
+| xam | 1 | 0 | 0 | 1 |
+| video | 11 | 0 | 11 | 0 |
+
+<details><summary>xam: 1 calls</summary>
+
+`NetDll_XNetGetConnectStatus` (stub)
+
+</details>
+
+<details><summary>video: 11 calls</summary>
+
+`VdEnableDisableClockGating` (unbound) `VdGetCurrentDisplayGamma` (unbound) `VdGetCurrentDisplayInformation` (unbound) `VdIsHSIOTrainingSucceeded` (unbound) `VdPersistDisplay` (unbound) `VdQueryVideoFlags` (unbound) `VdQueryVideoMode` (unbound) `VdRetrainEDRAM` (unbound) `VdRetrainEDRAMWorker` (unbound) `VdSetDisplayMode` (unbound) `XGetVideoMode` (unbound)
+
+</details>
 
 ## 2. Graphics on any360::gfx
 
 The title draws through `any360::gfx`: by default (`--any360_gpu=false` for ReXGlue's GPU).
 
-GPU features `any360::gfx` does not handle yet (0 of 285; none stops this title today, each is one a title may need):
+GPU features `any360::gfx` does not handle yet (1 of 286; none stops this title today, each is one a title may need):
 
 | Family | Features |
 |---|---|
+| texture formats | k_1_REVERSE |
 
 ## 3. Any360 as the host
 
@@ -30,15 +48,31 @@ Shared by every title (Any360's own roadmap); the title follows once they land.
 
 ## 4. Library and middleware code
 
-No library range is named yet for this title (titles/gta4/modules.json in Any360): the first step is recognising the SDK code (D3D runtime, CRT, audio and video middleware) so it is not decompiled as game code.
+SDK code linked into the executable is not decompiled: Any360 provides the same service natively and the whole range goes.
+
+| Library range | Functions | Instructions | Replaced | Verified in the sandbox | Left |
+|---|---|---|---|---|---|
+| XDK audio (XAudio, XMA) | 459 | 36,974 | 2 | 0 | 457 |
+| XDK D3D runtime | 531 | 28,656 | 93 | 0 | 438 |
+| C runtime (CRT) | 299 | 20,645 | 12 | 0 | 287 |
+| XDK Xbox Live and voice (XOnline, XHV) | 360 | 20,554 | 0 | 0 | 360 |
+| XAPI (Win32 layer over the kernel and XAM) | 295 | 16,778 | 3 | 0 | 292 |
+| zlib 1.2.3 | 23 | 4,366 | 0 | 0 | 23 |
+| XDK D3DX and XGraphics (shader compiler) | 21 | 2,351 | 0 | 0 | 21 |
+
+Third-party middleware the game links (physics, AI, scripting, video and the like) is neither the game's own code nor something Any360 provides. It is not rewritten function by function: it stays recompiled, or is replaced by the vendor's library for the target platform (or an open implementation) once the game's code around it is portable.
+
+| Middleware | Functions | Instructions |
+|---|---|---|
+| Bink video | 130 | 16,592 |
 
 ## 5. Game code as portable C++
 
-36,491 of 36,491 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
+34,373 of 34,373 game functions are still recompiled PowerPC. The list, function by function, is [functions.csv](functions.csv) (state `recompiled` or `verified`). By module, largest first:
 
 | Module | Functions left | Instructions left | Rewritten | Verified |
 |---|---|---|---|---|
-| default.xex (the game) | 36,491 | 2,316,491 | 0 | 0 |
+| default.xex (the game) | 34,373 | 2,169,575 | 0 | 0 |
 
 Order of work: symbol recovery and library recognition first (they shrink this list), then leaf functions (no calls: each is checked alone), then their callers, module by module; every rewrite is bound over the recompiled function and proven equal in the guest sandbox before it replaces it (Any360's `pipeline/any360.py <title> select | decompile | bind | verify`).
 
