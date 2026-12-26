@@ -1,6 +1,6 @@
 # Grand Theft Auto IV: roadmap
 
-Generated on 2026-12-25 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
+Generated on 2026-12-26 with [PROGRESS.md](PROGRESS.md). The rewrite is done when nothing of the Xbox 360 or of ReXGlue's runtime is left under the game: every system call on `any360::sys`, graphics on `any360::gfx`, Any360 as the host, and the game's code as portable C++. Steps are in working order; each lists what it still needs.
 
 ## 1. System calls on any360::sys
 
@@ -53,8 +53,8 @@ SDK code linked into the executable is not decompiled: Any360 provides the same 
 | Library range | Functions | Instructions | Replaced | Verified in the sandbox | Left |
 |---|---|---|---|---|---|
 | XDK audio (XAudio, XMA) | 459 | 36,974 | 2 | 0 | 457 |
-| XDK D3D runtime | 531 | 28,656 | 93 | 0 | 438 |
-| C runtime (CRT) | 299 | 20,645 | 12 | 0 | 287 |
+| XDK D3D runtime | 531 | 28,656 | 97 | 0 | 434 |
+| C runtime (CRT) | 299 | 20,645 | 16 | 0 | 283 |
 | XDK Xbox Live and voice (XOnline, XHV) | 360 | 20,554 | 0 | 0 | 360 |
 | XAPI (Win32 layer over the kernel and XAM) | 295 | 16,778 | 3 | 0 | 292 |
 | zlib 1.2.3 | 23 | 4,366 | 0 | 0 | 23 |

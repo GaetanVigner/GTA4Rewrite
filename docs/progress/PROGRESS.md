@@ -1,6 +1,6 @@
 # Grand Theft Auto IV: rewrite progress
 
-Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1324 (47111a0d). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
+Generated on 2026-12-26 by [Any360](https://github.com/GaetanVigner/Any360)'s `tools/title_progress.py`. Built and tested with Any360 0.1.1502 (e3448e23). What is still missing, step by step: [ROADMAP.md](ROADMAP.md). Every function: [functions.csv](functions.csv). Counts: [progress.json](progress.json).
 
 ![Progress](progress.svg)
 
@@ -12,9 +12,9 @@ Generated on 2026-12-25 by [Any360](https://github.com/GaetanVigner/Any360)'s `t
 | Graphics on `any360::gfx` (GPU features Any360 handles) | 285 | 286 | 100% | by default (`--any360_gpu=false` for ReXGlue's GPU) |
 | Host (XEX loader, address space, threads, window, input, audio output) | 0 | 2 | 0% | ReXGlue's host runs the title; Any360 steps 13 and 14 |
 | Game functions rewritten in C++ | 0 | 34,371 | 0% | 0 more verified against the original in the sandbox |
-| Library functions (SDK, middleware) replaced | 110 | 1,990 | 5.5% | replaced as units, not decompiled |
+| Library functions (SDK, middleware) replaced | 118 | 1,990 | 5.9% | replaced as units, not decompiled |
 | Middleware functions (third-party physics, AI, scripting, video) | - | 130 | - | kept recompiled or relinked from the vendor's library, not rewritten |
-| Instructions of rewritten functions | 3,386 | 2,316,491 | 0.1% | PowerPC instructions of the original |
+| Instructions of rewritten functions | 3,999 | 2,316,491 | 0.2% | PowerPC instructions of the original |
 
 ## System calls
 
@@ -301,8 +301,8 @@ Every function of the executable by module (named address ranges; the rest by 1 
 |---|---|---|---|---|---|---|---|
 | default.xex (the game) | game | 34,371 | 2,169,538 | 0 | 0 | 34,371 | 0% |
 | XDK audio (XAudio, XMA) | library | 459 | 36,974 | 2 | 0 | 457 | 0.4% |
-| XDK D3D runtime | library | 531 | 28,656 | 93 | 0 | 438 | 18% |
-| C runtime (CRT) | library | 299 | 20,645 | 12 | 0 | 287 | 4.0% |
+| XDK D3D runtime | library | 531 | 28,656 | 97 | 0 | 434 | 18% |
+| C runtime (CRT) | library | 299 | 20,645 | 16 | 0 | 283 | 5.4% |
 | XDK Xbox Live and voice (XOnline, XHV) | library | 360 | 20,554 | 0 | 0 | 360 | 0% |
 | XAPI (Win32 layer over the kernel and XAM) | library | 295 | 16,778 | 3 | 0 | 292 | 1.0% |
 | Bink video | middleware | 130 | 16,592 | 0 | 0 | 130 | 0% |
@@ -310,12 +310,14 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | XDK D3DX and XGraphics (shader compiler) | library | 21 | 2,351 | 0 | 0 | 21 | 0% |
 | library functions among the game code | library | 2 | 37 | 0 | 0 | 2 | 0% |
 
-<details><summary>The 110 rewritten functions</summary>
+<details><summary>The 118 rewritten functions</summary>
 
 | Address | Module | Instructions | Handler | File |
 |---|---|---|---|---|
 | `8216C968` | XDK audio (XAudio, XMA) | 70 | `ANY360_XDK_BIND_XAUDIO_XMA_SUBMIT` | xdk_natives.cpp |
 | `8216D7E0` | XDK audio (XAudio, XMA) | 244 | `ANY360_XDK_BIND_XAUDIO_MIX` | xdk_natives.cpp |
+| `8298F098` | C runtime (CRT) | 159 | `CrtSin` | xdk_natives.cpp |
+| `8298F168` | C runtime (CRT) | 151 | `CrtCos` | xdk_natives.cpp |
 | `8298FD78` | C runtime (CRT) | 113 | `CrtAtan2` | xdk_natives.cpp |
 | `8298FEF0` | C runtime (CRT) | 68 | `CrtStrncpy` | xdk_natives.cpp |
 | `8298FF50` | C runtime (CRT) | 102 | `CrtFloorNative` | xdk_natives.cpp |
@@ -323,7 +325,9 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `829914D0` | C runtime (CRT) | 50 | `CrtAsin` | xdk_natives.cpp |
 | `829915A0` | C runtime (CRT) | 22 | `CrtStrrchr` | xdk_natives.cpp |
 | `82991E00` | C runtime (CRT) | 19 | `CrtStrncat` | xdk_natives.cpp |
+| `82992D08` | C runtime (CRT) | 5 | `CrtToupper` | xdk_natives.cpp |
 | `82993598` | C runtime (CRT) | 9 | `CrtWcslen` | xdk_natives.cpp |
+| `82993FD8` | C runtime (CRT) | 5 | `CrtTolower` | xdk_natives.cpp |
 | `82995D18` | C runtime (CRT) | 10 | `CrtSetExp` | xdk_natives.cpp |
 | `82995D40` | C runtime (CRT) | 6 | `CrtGetExp` | xdk_natives.cpp |
 | `82995D58` | C runtime (CRT) | 13 | `CrtAddExp` | xdk_natives.cpp |
@@ -417,19 +421,23 @@ Every function of the executable by module (named address ranges; the rest by 1 
 | `829D1BE0` | XDK D3D runtime | 72 | `D3dState` | xdk_natives.cpp |
 | `829D3728` | XDK D3D runtime | 95 | `D3dState` | xdk_natives.cpp |
 | `829D8D00` | XDK D3D runtime | 35 | `D3dState` | xdk_natives.cpp |
+| `829D8F78` | XDK D3D runtime | 141 | `ResourceLockOrOriginal` | xdk_natives.cpp |
 | `829D92C0` | XDK D3D runtime | 29 | `ResourceAddRefOrOriginal` | xdk_natives.cpp |
 | `829D9338` | XDK D3D runtime | 32 | `ResourceReleaseOrOriginal` | xdk_natives.cpp |
+| `829D9480` | XDK D3D runtime | 20 | `VertexBufferLockOrOriginal` | xdk_natives.cpp |
 | `829D94D0` | XDK D3D runtime | 4 | `D3dState` | xdk_natives.cpp |
+| `829D9C38` | XDK D3D runtime | 48 | `D3dDirtyWords` | xdk_natives.cpp |
 | `829D9CF8` | XDK D3D runtime | 95 | `FlushWaitGroupOrOriginal` | xdk_natives.cpp |
 | `829D9E78` | XDK D3D runtime | 88 | `FlushFetchConstantsOrOriginal` | xdk_natives.cpp |
 | `829D9FD8` | XDK D3D runtime | 87 | `D3dDirtyConstants` | xdk_natives.cpp |
+| `829DA8D0` | XDK D3D runtime | 84 | `LinkShadersWith` | xdk_natives.cpp |
 | `829DE2F0` | XDK D3D runtime | 30 | `D3dState` | xdk_natives.cpp |
 
 </details>
 
 ## Host
 
-Any360's own steps towards hosting a title without ReXGlue's runtime ([Any360 README](https://github.com/GaetanVigner/Any360#state)).
+Any360's own steps towards hosting a title without ReXGlue's runtime ([the state of each step](https://github.com/GaetanVigner/Any360/blob/main/docs/SYS_BINDING.md#state-of-each-step)).
 
 | Step | What | State |
 |---|---|---|
