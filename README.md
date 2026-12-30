@@ -1,7 +1,3 @@
-<!-- title_readme:icon begin 5e909a85 -->
-<img src="docs/icon.png" alt="Grand Theft Auto IV icon" width="128" height="128" align="right"/>
-
-<!-- title_readme:icon end -->
 <!-- title_readme:header begin fb3b920f -->
 # Grand Theft Auto IV (Xbox 360) — native PC recompilation (static recomp) on Any360
 
